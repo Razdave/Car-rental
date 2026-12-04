@@ -58,6 +58,57 @@ export async function requireUser(req: Request) {
   return data.user;
 }
 
+// ---------------------------------------------------------------- Termii (SMS)
+/** Termii expects international format without '+', e.g. 2348012345678. */
+export const normalisePhone = (phone: string) => {
+  const d = phone.replace(/\D/g, '');
+  return d.startsWith('0') && d.length === 11 ? `234${d.slice(1)}` : d;
+};
+
+/**
+ * Sends one SMS. `channel` 'dnd' is Termii's transactional route, which reaches numbers on
+ * Nigeria's Do-Not-Disturb list (needed for sign-in codes); 'generic' is the standard route.
+ */
+export async function sendTermiiSms(to: string, sms: string, channel: 'generic' | 'dnd' = 'generic') {
+  const key = Deno.env.get('TERMII_API_KEY');
+  if (!key) throw new Error('SMS provider not configured (TERMII_API_KEY).');
+  const res = await fetch('https://api.ng.termii.com/api/sms/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ api_key: key, to: normalisePhone(to), from: env('TERMII_SENDER_ID'), type: 'plain', channel, sms })
+  });
+  if (!res.ok) throw new Error(`Termii ${res.status}: ${await res.text()}`);
+}
+
+// ---------------------------------------------------------------- WhatsApp (Meta Cloud API)
+/**
+ * Sends a one-time code with an approved WhatsApp *authentication* template (Meta Business → WhatsApp Manager).
+ * The template needs one body variable for the code and a "copy code" button, as Meta's OTP templates do.
+ */
+export async function sendWhatsAppOtp(to: string, code: string) {
+  const token = Deno.env.get('WHATSAPP_TOKEN');
+  const phoneId = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID');
+  if (!token || !phoneId) throw new Error('WhatsApp not configured (WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID).');
+  const res = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to: normalisePhone(to),
+      type: 'template',
+      template: {
+        name: Deno.env.get('WHATSAPP_OTP_TEMPLATE') ?? 'otp_code',
+        language: { code: Deno.env.get('WHATSAPP_OTP_LANGUAGE') ?? 'en' },
+        components: [
+          { type: 'body', parameters: [{ type: 'text', text: code }] },
+          { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] }
+        ]
+      }
+    })
+  });
+  if (!res.ok) throw new Error(`WhatsApp ${res.status}: ${await res.text()}`);
+}
+
 // ---------------------------------------------------------------- Paystack
 const PAYSTACK = 'https://api.paystack.co';
 
@@ -79,6 +130,20 @@ export async function settlePayment(admin: SupabaseClient, reference: string) {
   const tx = await paystack<{ status: string; amount: number; currency: string; reference: string }>(
     `/transaction/verify/${encodeURIComponent(reference)}`
   );
+  // Wallet top-ups: credited once, only if Paystack confirms the full amount.
+  const { data: topup } = await admin.from('wallet_topups').select('reference, amount, status').eq('reference', reference).maybeSingle();
+  if (topup) {
+    if (topup.status === 'paid') return { bookingId: null, status: 'paid' };
+    if (tx.status !== 'success') {
+      if (tx.status === 'failed' || tx.status === 'abandoned') await admin.from('wallet_topups').update({ status: 'failed' }).eq('reference', reference);
+      return { bookingId: null, status: tx.status };
+    }
+    if (tx.currency !== 'NGN' || tx.amount !== topup.amount * 100) throw new HttpError(409, 'The top-up amount does not match. Our team has been alerted.');
+    const { error: e } = await admin.rpc('credit_wallet_topup', { p_reference: reference, p_amount: topup.amount });
+    if (e) throw e;
+    return { bookingId: null, status: 'paid' };
+  }
+
   // Security deposit references are stored separately.
   const { data: depositBooking } = await admin.from('bookings').select('id, deposit_amount, deposit_status').eq('deposit_ref', reference).maybeSingle();
   if (depositBooking) {

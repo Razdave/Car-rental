@@ -4,7 +4,7 @@
 
 Mobile-first React + Vite + Tailwind v4 app (installable PWA) with a staff dashboard and a Supabase backend.
 
-- `npm run dev` — app on http://localhost:3000. Without Supabase keys it runs in **demo mode**: data is stored on the device, payments and emails/SMS are simulated, and you're signed in as a demo admin so `/admin` works. Open the dashboard in a second tab to see changes sync live.
+- `npm run dev` — app on http://localhost:3000. Without Supabase keys it runs in **demo mode**: data is stored on the device, payments and emails/SMS are simulated, and you're signed in as a demo admin so `/admin` works. Sign out from Profile to try sign-in (any method; the demo code is `123456`). The demo admin can also act as driver Tunde Bakare at `/driver`. Open the dashboard in a second tab to see changes sync live.
 - To go live on Supabase (Paystack payments, email/SMS/push, real accounts): [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 - `npm run test:db` replays all database migrations in an in-memory Postgres and checks the booking lifecycle; `npm run lint` type-checks the app and the legacy API.
 - Deploying as a static site needs an SPA fallback (included for Vercel in `vercel.json`).
@@ -21,6 +21,21 @@ Mobile-first React + Vite + Tailwind v4 app (installable PWA) with a staff dashb
 | Customer communication | Chat with the team; email/SMS confirmations and reminders; push notifications | Inbox, automated message log |
 | Customer screening | Verify before booking: licence (both sides), government ID, selfie, employment or company, 5-year driving record, date of birth (25+) | Verification queue with documents, per-check approve/reject with reasons; bookings can't be confirmed until verified; expiry tracked daily |
 | Security deposits | Refundable deposit per car, paid before pick-up; status and any amount kept shown on the booking | Trip can't start without a held deposit; release in full or keep part with a stated reason, refunded via Paystack |
+| Sign-in | Google, Facebook, or a 6-digit code by email or SMS (accounts created on first sign-in) | — |
+| Chauffeur rides | Choose a service — airport pickup & transfer, events pickup & drop-off, or inter-state — then a vehicle from that service's list (S-Class, 7 Series, A8, G90, GLS, Range Rover, LX 600, Land Cruiser 300, Alphard, Escalade, Prado, GX, X7, Patrol, QX80); now or scheduled; live status; change time or cancel | Rides tab: dispatch queue, assign/reassign drivers, cancel with a reason, mark paid; make an account a driver |
+| Driver app (`/driver`) | Go online, accept or decline requests, start and complete rides, call the customer, release a ride | — |
+| Payments & wallet | Wallet top-up (Paystack), pay rides from the wallet, refunds back to the wallet; printable invoices for rides and rentals | Mark rides paid; managers can adjust wallets (SQL `adjust_wallet`) |
+| Pricing tools | Promo codes on rentals and rides; surge shown before requesting, never changes silently | Promo-codes tab (rentals/rides/both, dates, limits); surge Auto / Off / fixed in the Rides tab |
+| Safety & tracking | SOS (call 112 or alert the safety team with location) during rides and rentals; live driver map; share a tracking link | SOS banner on every tab with call/location/resolve |
+| Ratings & chat | 1–5★ ride ratings with tags; chat with the driver during the ride | Ratings on each ride; low ratings emailed to ops; driver average on their profile |
+| Operations console | — | Grouped sidebar; live map of drivers, rides, waiting requests and SOS; schedule (14 days); manual dispatch for phone/walk-in bookings; reports with CSV export |
+| People | Deactivated accounts see a notice and can't book | Users (all roles, search, deactivate/reactivate with reason), Drivers (status, ratings, earnings, document review), Team & roles with a permissions table, business settings |
+| Areas, fares & tolls | Pick-up area or map pin (geofence); area pickup fees and tolls shown on the fare and invoice | Circular service areas with fare multiplier, fixed hourly rate per class and pickup fee; toll gates drivers add during rides |
+| Broadcasts | Offers & promotions opt-in on the profile | Push / email / SMS to customers, drivers, team or one person; optional promo code; history with recipient counts |
+| Demand & privacy | Calls through a shared number when call masking is on (numbers never shown); verify phone by SMS or WhatsApp | Demand heat map on the live map (1 h–7 days, busiest spots); drivers see a heat map while online (squares with 2+ requests only) |
+| Multi-stop rides | Add up to 5 stops when booking or during the ride; driver marks each done | Stops and region-limited promo codes (by service area or rental hub) |
+| Web booking panel (`/account`) | Book a ride or rental, upcoming trips, invoices, wallet and account checks on one page | — |
+| Referrals | Personal code and invite link; both get a wallet reward after the friend's first trip | — |
 | Customer data | Account, licence details, booking history, SMS opt-in | Customer list, licence verification, notes, block |
 | Listings | Rules, photos and reviews on each car | Add/edit cars: photos, pricing, specs, rules, availability |
 | Reviews & repeat business | Rate completed trips (request sent 2 h after return); loyalty tiers with free add-ons and service perks, never lower rates; one-tap "Book again" | Experience tab: rating, review rate, repeat-customer rate; follow-up queue for ratings of 3★ or less; public replies; hide/publish |
@@ -31,7 +46,7 @@ Mobile-first React + Vite + Tailwind v4 app (installable PWA) with a staff dashb
 - `src/lib/` — pricing, dates, filters, rental agreement text, push notifications.
 - `src/state/AppState.tsx` — app state; `src/components/screens/` — customer pages; `src/components/admin/` — staff dashboard.
 - `supabase/migrations/` — schema, security (RLS), booking functions, automation; `supabase/functions/` — Paystack and notification Edge Functions.
-- Routes: `/`, `/explore`, `/cars/:id`, `/cars/:id/book`, `/checkout`, `/bookings`, `/bookings/:id`, `/bookings/:id/agreement`, `/messages`, `/signin`, `/favorites`, `/profile`, `/admin`.
+- Routes: `/`, `/explore`, `/cars/:id`, `/cars/:id/book`, `/checkout`, `/bookings`, `/bookings/:id`, `/bookings/:id/agreement`, `/rides`, `/rides/new`, `/rides/:id`, `/driver`, `/wallet`, `/invoice/ride|booking/:id`, `/track/:token`, `/driver/documents`, `/account`, `/verify-phone`, `/messages`, `/signin`, `/favorites`, `/profile`, `/admin`.
 - Static car photos live in `public/images/`; app icons and the web manifest in `public/`.
 - Fleet photos: the current photos are licensed stand-ins (credited on each car page). Shoot your own with [docs/PHOTO_GUIDE.md](docs/PHOTO_GUIDE.md) and upload them in Staff dashboard → Vehicles.
 - Store listing details (category Travel, English, age rating U): [docs/STORE_LISTING.md](docs/STORE_LISTING.md).

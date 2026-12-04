@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Booking, BookingMessage, Car, CarBlock, Customer, OutboxMessage, Review } from '../../types/car';
+import type { Booking, BookingMessage, Car, CarBlock, Customer, Driver, OutboxMessage, PromoCode, Review, Ride, RideRating, SosAlert, SurgeSetting } from '../../types/car';
 import { backend } from '../../lib/backend';
 import { useAppState } from '../../state/AppState';
 
@@ -11,9 +11,17 @@ export interface AdminData {
   outbox: OutboxMessage[];
   messages: BookingMessage[];
   reviews: Review[];
+  rides: Ride[];
+  drivers: Driver[];
+  ratings: RideRating[];
+  promos: PromoCode[];
+  sos: SosAlert[];
+  surge: SurgeSetting;
+  /** Driver documents waiting for review. */
+  driverDocsPending: number;
 }
 
-const EMPTY: AdminData = { bookings: [], cars: [], blocks: [], customers: [], outbox: [], messages: [], reviews: [] };
+const EMPTY: AdminData = { bookings: [], cars: [], blocks: [], customers: [], outbox: [], messages: [], reviews: [], rides: [], drivers: [], ratings: [], promos: [], sos: [], surge: 'auto', driverDocsPending: 0 };
 
 /** Loads everything the dashboard needs and reloads live whenever bookings, fleet or messages change. */
 export function useAdminData(enabled: boolean) {
@@ -23,16 +31,23 @@ export function useAdminData(enabled: boolean) {
 
   const reload = useCallback(async () => {
     try {
-      const [bookings, cars, blocks, customers, outbox, messages, reviews] = await Promise.all([
+      const [bookings, cars, blocks, customers, outbox, messages, reviews, rides, drivers, ratings, promos, sos, surge] = await Promise.all([
         backend.admin.listBookings(),
         backend.admin.listCars(),
         backend.admin.listBlocks(),
         backend.admin.listCustomers(),
         backend.admin.listOutbox(),
         backend.admin.listAllMessages(),
-        backend.admin.listReviews()
+        backend.admin.listReviews(),
+        backend.admin.listRides(),
+        backend.admin.listDriverDetails(),
+        backend.admin.listRideRatings(),
+        backend.admin.listPromoCodes(),
+        backend.admin.listSosAlerts(),
+        backend.admin.getSurgeSetting()
       ]);
-      setData({ bookings, cars, blocks, customers, outbox, messages, reviews });
+      const driverDocsPending = drivers.reduce((n, d) => n + d.documents.filter((x) => x.status === 'pending').length, 0);
+      setData({ bookings, cars, blocks, customers, outbox, messages, reviews, rides, drivers, ratings, promos, sos, surge, driverDocsPending });
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Could not load dashboard data', 'error');
     } finally {

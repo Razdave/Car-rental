@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarClock, ChevronRight, Copy, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarClock, CalendarHeart, ChevronRight, Copy, MapPinned, PlaneLanding, Sparkles } from 'lucide-react';
 import { useAppState } from '../../state/AppState';
 import { availableCategories, CATEGORIES } from '../../lib/filters';
 import { formatDate } from '../../lib/dates';
@@ -108,6 +108,24 @@ export const HomeScreen: React.FC = () => {
       )}
 
       <HomeCxCards />
+
+      {/* Chauffeur services */}
+      <section className="mt-6" aria-label="Chauffeur services">
+        <p className="mb-3 text-xs font-bold uppercase tracking-wider text-ink-muted">Chauffeur services</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { id: 'airport-transfer', title: 'Airport pickup & transfer', text: 'S-Class, 7 Series, A8, G90, Range Rover and more', icon: PlaneLanding },
+            { id: 'events', title: 'Events pickup & drop-off', text: 'Weddings, galas and corporate events in style', icon: CalendarHeart },
+            { id: 'interstate', title: 'Inter-state trips', text: 'Land Cruiser, LX 600, Patrol, QX80 and more', icon: MapPinned }
+          ].map((s) => (
+            <Link key={s.id} to={`/rides/new?service=${s.id}`} className="flex items-center gap-3 rounded-3xl border border-line bg-white p-4 shadow-card transition-shadow hover:shadow-lift">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand"><s.icon className="size-6" /></span>
+              <span className="min-w-0 flex-1"><span className="block font-extrabold">{s.title}</span><span className="block text-sm text-ink-soft">{s.text}</span></span>
+              <ChevronRight className="size-5 shrink-0 text-ink-faint" />
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Categories */}
       <section className="mt-8" aria-label="Browse by category">

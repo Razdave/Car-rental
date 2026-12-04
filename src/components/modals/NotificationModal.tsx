@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BellOff, CalendarClock, ChevronRight, Gift, Hourglass, KeyRound, ShieldAlert } from 'lucide-react';
+import { BellOff, CalendarClock, ChevronRight, Gift, Hourglass, KeyRound, Navigation, ShieldAlert } from 'lucide-react';
 import { useAppState } from '../../state/AppState';
 import { formatDate } from '../../lib/dates';
+import { rideWhen } from '../../lib/rides';
 import { cn } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
 
@@ -17,9 +18,18 @@ export interface AppNotification {
 
 /** Notifications are derived from real booking state rather than a hard-coded list. */
 export function useNotifications(): AppNotification[] {
-  const { bookings, verification } = useAppState();
+  const { bookings, verification, rides } = useAppState();
   return useMemo(() => {
     const items: AppNotification[] = [];
+    for (const r of rides) {
+      if (r.status === 'requested') {
+        items.push({ id: `${r.id}-requested`, title: 'Finding you a driver', message: `${r.rideClassName} · ${rideWhen(r)}`, icon: Hourglass, tint: 'bg-amber-50 text-amber-600', to: `/rides/${r.id}` });
+      } else if (r.status === 'accepted') {
+        items.push({ id: `${r.id}-accepted-${r.driverId}`, title: `${r.driverName ?? 'Your driver'} is confirmed`, message: `Pick-up ${rideWhen(r)} at ${r.pickupAddress}.`, icon: Navigation, tint: 'bg-sky-50 text-sky-700', to: `/rides/${r.id}` });
+      } else if (r.status === 'in_progress') {
+        items.push({ id: `${r.id}-started`, title: 'Ride in progress', message: `With ${r.driverName ?? 'your driver'} to ${r.dropoffAddress}.`, icon: Navigation, tint: 'bg-emerald-50 text-emerald-700', to: `/rides/${r.id}` });
+      }
+    }
     if (verification && ['unverified', 'rejected', 'expired'].includes(verification.status)) {
       items.push({
         id: `verify-${verification.status}`,
@@ -79,7 +89,7 @@ export function useNotifications(): AppNotification[] {
       to: '/explore'
     });
     return items;
-  }, [bookings, verification]);
+  }, [bookings, verification, rides]);
 }
 
 export const NotificationModal: React.FC<{ notifications: AppNotification[] }> = ({ notifications }) => {

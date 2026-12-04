@@ -17,6 +17,16 @@ import { SignInScreen } from './components/screens/SignInScreen';
 import { MessagesScreen } from './components/screens/MessagesScreen';
 import { AgreementScreen } from './components/screens/AgreementScreen';
 import { VerifyScreen } from './components/screens/VerifyScreen';
+import { RidesScreen } from './components/screens/RidesScreen';
+import { RideRequestScreen } from './components/screens/RideRequestScreen';
+import { RideDetailScreen } from './components/screens/RideDetailScreen';
+import { DriverScreen } from './components/screens/DriverScreen';
+import { DriverDocumentsScreen } from './components/screens/DriverDocumentsScreen';
+import { VerifyPhoneScreen } from './components/screens/VerifyPhoneScreen';
+import { AccountScreen } from './components/screens/AccountScreen';
+import { WalletScreen } from './components/screens/WalletScreen';
+import { InvoiceScreen } from './components/screens/InvoiceScreen';
+import { TrackScreen } from './components/screens/TrackScreen';
 
 const AdminScreen = lazy(() => import('./components/admin/AdminScreen'));
 const Loading = () => (
@@ -36,10 +46,17 @@ const Loading = () => (
  *   /bookings/:bookingId   Booking detail; ?new=1 shows the confirmation state
  *   /bookings/:bookingId/agreement   Digital rental agreement (sign / print)
  *   /messages              Chat with the rental team (?booking=ID)
- *   /signin                Email one-time code sign-in
+ *   /rides                 Chauffeur rides; /rides/new request one; /rides/:rideId status, cancel, reschedule
+ *   /driver                Driver app: go online, accept / decline requests, start and complete rides
+ *   /wallet                Wallet balance, top-ups, transactions; invite friends (#invite)
+ *   /invoice/:kind/:id     Printable invoice for a ride or booking (kind = ride | booking)
+ *   /track/:token          Public live-tracking page behind a ride share link
+ *   /account               Web booking panel: book a ride or car, upcoming trips, invoices, wallet (desktop-first)
+ *   /verify-phone          Confirm a mobile number by SMS or WhatsApp code (?next=)
+ *   /signin                Sign in: Google, Facebook, or a one-time code by email or SMS
  *   /verify                Customer screening: licence, ID, selfie, employment, driving record (?next=)
  *   /favorites, /profile
- *   /admin                 Staff dashboard (?tab=overview|bookings|verification|calendar|vehicles|customers|experience|inbox|reviews|notifications)
+ *   /admin                 Staff dashboard (?tab=overview|bookings|rides|verification|calendar|vehicles|customers|experience|inbox|reviews|notifications)
  */
 const router = createBrowserRouter([
   {
@@ -54,13 +71,23 @@ const router = createBrowserRouter([
       { path: 'bookings/:bookingId', element: <ConfirmationScreen /> },
       { path: 'bookings/:bookingId/agreement', element: <AgreementScreen /> },
       { path: 'messages', element: <MessagesScreen /> },
+      { path: 'rides', element: <RidesScreen /> },
+      { path: 'rides/new', element: <RideRequestScreen /> },
+      { path: 'rides/:rideId', element: <RideDetailScreen /> },
+      { path: 'driver', element: <DriverScreen /> },
+      { path: 'driver/documents', element: <DriverDocumentsScreen /> },
+      { path: 'wallet', element: <WalletScreen /> },
+      { path: 'invoice/:kind/:id', element: <InvoiceScreen /> },
       { path: 'signin', element: <SignInScreen /> },
+      { path: 'verify-phone', element: <VerifyPhoneScreen /> },
+      { path: 'account', element: <AccountScreen /> },
       { path: 'verify', element: <VerifyScreen /> },
       { path: 'favorites', element: <FavoritesScreen /> },
       { path: 'profile', element: <ProfileScreen /> },
       { path: '*', element: <NotFoundScreen /> }
     ]
   },
+  { path: '/track/:token', element: <TrackScreen /> },
   {
     path: '/admin',
     element: (

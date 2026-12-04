@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
-import { Bell, Calendar, ChevronDown, Compass, Heart, Home, LayoutDashboard, MapPin, User } from 'lucide-react';
+import { Bell, Calendar, ChevronDown, Compass, Heart, Home, LayoutDashboard, MapPin, Navigation, CarTaxiFront, User } from 'lucide-react';
 import { useAppState } from '../../state/AppState';
 import { readStored, writeStored } from '../../lib/storage';
 import { cn, IconButton } from '../ui/Button';
@@ -14,6 +14,7 @@ import { NotificationModal, useNotifications } from '../modals/NotificationModal
 const NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/explore', label: 'Explore', icon: Compass },
+  { to: '/rides', label: 'Rides', icon: Navigation },
   { to: '/favorites', label: 'Saved', icon: Heart },
   { to: '/bookings', label: 'Trips', icon: Calendar },
   { to: '/profile', label: 'Profile', icon: User }
@@ -21,7 +22,7 @@ const NAV = [
 
 /** Drill-down routes get their own back-button header and no tab bar on phones. */
 const isDetailRoute = (path: string) =>
-  path.startsWith('/cars/') || ['/checkout', '/signin', '/messages', '/verify'].includes(path) || /^\/bookings\/[^/]+/.test(path);
+  path.startsWith('/cars/') || path.startsWith('/invoice/') || path === '/driver/documents' || ['/checkout', '/signin', '/messages', '/verify', '/verify-phone'].includes(path) || /^\/(bookings|rides)\/[^/]+/.test(path);
 
 export const Logo: React.FC<{ className?: string }> = ({ className }) => (
   <Link to="/" className={cn('flex items-center gap-2 font-extrabold tracking-tight', className)} aria-label="Aurevon home">
@@ -36,7 +37,7 @@ export const Logo: React.FC<{ className?: string }> = ({ className }) => (
 
 export const AppShell: React.FC = () => {
   const { pathname } = useLocation();
-  const { favorites, bookings, pickupLocation, openLocationPicker, profile, isStaff, setNotificationsOpen } = useAppState();
+  const { favorites, bookings, rides, pickupLocation, openLocationPicker, profile, isStaff, isDriver, setNotificationsOpen } = useAppState();
   const detail = isDetailRoute(pathname);
 
   const notifications = useNotifications();
@@ -51,9 +52,10 @@ export const AppShell: React.FC = () => {
   const badges = useMemo<Record<string, number>>(
     () => ({
       '/favorites': favorites.length,
-      '/bookings': bookings.filter((b) => b.status === 'active' || b.status === 'upcoming').length
+      '/bookings': bookings.filter((b) => b.status === 'active' || b.status === 'upcoming').length,
+      '/rides': rides.filter((r) => r.status === 'requested' || r.status === 'accepted' || r.status === 'in_progress').length
     }),
-    [favorites, bookings]
+    [favorites, bookings, rides]
   );
 
   const openNotifications = () => {
@@ -74,7 +76,7 @@ export const AppShell: React.FC = () => {
           <Logo />
 
           <nav aria-label="Main" className="ml-8 hidden items-center gap-1 lg:flex">
-            {NAV.slice(0, 4).map((item) => (
+            {NAV.slice(0, 5).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -110,12 +112,25 @@ export const AppShell: React.FC = () => {
             <IconButton label="Notifications" onClick={openNotifications} badge={hasUnread}>
               <Bell className="size-[18px]" />
             </IconButton>
+            {isDriver && (
+              <NavLink
+                to="/driver"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-ink-muted hover:bg-white hover:text-ink lg:inline-flex"
+              >
+                <CarTaxiFront className="size-4" /> Driver
+              </NavLink>
+            )}
             {isStaff && (
               <NavLink
                 to="/admin"
                 className="hidden min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-ink-muted hover:bg-white hover:text-ink lg:inline-flex"
               >
                 <LayoutDashboard className="size-4" /> Staff
+              </NavLink>
+            )}
+            {profile && (
+              <NavLink to="/account" className="hidden min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-ink-muted hover:bg-white hover:text-ink lg:inline-flex">
+                <LayoutDashboard className="size-4" /> My account
               </NavLink>
             )}
             {profile ? (
@@ -137,6 +152,11 @@ export const AppShell: React.FC = () => {
         </Container>
       </header>
 
+      {profile?.deactivated && (
+        <div role="alert" className="bg-brand-soft px-4 py-3 text-center text-sm font-semibold text-brand">
+          This account has been deactivated. You can still see your history, but you can’t book. Message us if you think this is a mistake.
+        </div>
+      )}
       <main className={cn('flex-1', !detail && 'pb-24 lg:pb-12')}>
         <Outlet />
       </main>
@@ -147,7 +167,7 @@ export const AppShell: React.FC = () => {
           aria-label="Main"
           className="pb-safe fixed inset-x-0 bottom-0 z-40 print:hidden border-t border-line bg-white/95 pt-1.5 shadow-[0_-4px_20px_rgb(8_8_8/0.04)] backdrop-blur-lg lg:hidden"
         >
-          <ul className="mx-auto grid max-w-lg grid-cols-5">
+          <ul className="mx-auto grid max-w-lg grid-cols-6">
             {NAV.map((item) => {
               const Icon = item.icon;
               return (

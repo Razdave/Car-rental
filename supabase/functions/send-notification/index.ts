@@ -2,10 +2,10 @@
 // Triggered every minute by pg_cron (dispatch_notifications) with the x-cron-secret header,
 // or manually with the service role key. Deploy with --no-verify-jwt.
 import webpush from 'npm:web-push@3.6.7';
-import { adminClient, env } from '../_shared/util.ts';
+import { adminClient, env, sendTermiiSms } from '../_shared/util.ts';
 
 type Row = {
-  id: number; booking_id: string | null; user_id: string | null; event: string; channel: 'email' | 'sms' | 'push';
+  id: number; booking_id: string | null; ride_id: string | null; user_id: string | null; event: string; channel: 'email' | 'sms' | 'push';
   recipient: string; subject: string; body: string; url: string; attempts: number;
 };
 
@@ -20,8 +20,9 @@ const emailHtml = (row: Row) => `<!doctype html><html><body style="margin:0;back
 <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#4d5056">${escapeHtml(row.body)}</p>
 <a href="${SITE()}${row.url}" style="display:inline-block;background:#d61b04;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px">Open in the app</a>
 ${row.booking_id ? `<p style="margin:20px 0 0;font-size:12px;color:#6b6e75">Booking ${escapeHtml(row.booking_id)}</p>` : ''}
+${row.ride_id ? `<p style="margin:20px 0 0;font-size:12px;color:#6b6e75">Ride ${escapeHtml(row.ride_id)}</p>` : ''}
 </td></tr></table>
-<p style="font-size:12px;color:#6b6e75;margin-top:16px">You’re receiving this because you have a booking with Aurevon.</p>
+<p style="font-size:12px;color:#6b6e75;margin-top:16px">You’re receiving this because you have a booking or ride with Aurevon.</p>
 </td></tr></table></body></html>`;
 
 /** .ics attachment for confirmations. */
@@ -53,24 +54,8 @@ async function sendEmail(row: Row) {
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
 
-/** Termii expects international format without '+', e.g. 2348012345678. */
-const normalisePhone = (phone: string) => {
-  const d = phone.replace(/\D/g, '');
-  return d.startsWith('0') && d.length === 11 ? `234${d.slice(1)}` : d;
-};
-
 async function sendSms(row: Row) {
-  const key = Deno.env.get('TERMII_API_KEY');
-  if (!key) throw new Error('SMS provider not configured (TERMII_API_KEY).');
-  const res = await fetch('https://api.ng.termii.com/api/sms/send', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      api_key: key, to: normalisePhone(row.recipient), from: env('TERMII_SENDER_ID'), type: 'plain', channel: 'generic',
-      sms: `Aurevon: ${row.subject}. ${row.body}`.slice(0, 459)
-    })
-  });
-  if (!res.ok) throw new Error(`Termii ${res.status}: ${await res.text()}`);
+  await sendTermiiSms(row.recipient, `Aurevon: ${row.subject}. ${row.body}`.slice(0, 459));
 }
 
 async function sendPush(row: Row) {
@@ -80,7 +65,7 @@ async function sendPush(row: Row) {
   webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') ?? 'mailto:support@aurevon.example', pub, priv);
   const admin = adminClient();
   const { data: subs } = await admin.from('push_subscriptions').select('id, subscription').eq('user_id', row.recipient);
-  const payload = JSON.stringify({ title: row.subject, body: row.body, url: row.url, tag: row.booking_id ?? row.event });
+  const payload = JSON.stringify({ title: row.subject, body: row.body, url: row.url, tag: row.booking_id ?? row.ride_id ?? row.event });
   let delivered = 0;
   for (const s of subs ?? []) {
     try {
@@ -109,7 +94,7 @@ Deno.serve(async (req) => {
     .eq('status', 'queued')
     .lt('attempts', 5)
     .order('created_at')
-    .limit(25);
+    .limit(100); // broadcasts can queue many messages at once
   if (error) return new Response(error.message, { status: 500 });
 
   const results = { sent: 0, failed: 0 };

@@ -56,7 +56,11 @@ export const MyBookingsScreen: React.FC = () => {
 
   return (
     <Container className="max-w-4xl">
-      <PageTitle title="My trips" subtitle="Manage bookings, keys and extensions" />
+      <PageTitle
+        title="My trips"
+        subtitle="Manage bookings, keys and extensions"
+        action={<LinkButton to="/rides" variant="secondary" size="sm">Chauffeur rides</LinkButton>}
+      />
 
       <div role="tablist" aria-label="Booking status" className="-mx-4 flex gap-1 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:rounded-2xl sm:bg-surface-2 sm:p-1">
         {TABS.map((t) => {

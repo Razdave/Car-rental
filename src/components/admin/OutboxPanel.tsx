@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, MessageSquareText } from 'lucide-react';
+import { BellRing, Mail, MessageSquareText } from 'lucide-react';
 import type { OutboxMessage } from '../../types/car';
 import { backend } from '../../lib/backend';
 import { Card } from '../ui/Layout';
@@ -10,15 +10,15 @@ export const OutboxPanel: React.FC<{ outbox: OutboxMessage[] }> = ({ outbox }) =
   <div>
     <p className="mb-4 text-sm text-ink-muted">
       {backend.isDemo
-        ? 'Demo mode: these messages are simulated — nothing is actually sent. With Supabase they are delivered by email (Resend) and SMS (Termii).'
-        : 'Sent automatically when bookings are created, paid, confirmed, started, completed or cancelled, plus pick-up and return reminders.'}
+        ? 'Demo mode: these messages are simulated — nothing is actually sent. With Supabase they are delivered by email (Resend), SMS (Termii) and push.'
+        : 'Sent automatically when bookings and rides are created, paid, confirmed, accepted, started, completed or cancelled, plus pick-up and return reminders.'}
     </p>
     <Card className="divide-y divide-line overflow-hidden">
       {outbox.length === 0 && <p className="p-5 text-sm text-ink-soft">No messages yet. They appear here as bookings change.</p>}
       {outbox.map((m) => (
         <div key={m.id} className="flex items-start gap-3 p-4">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2">
-            {m.channel === 'email' ? <Mail className="size-[18px]" /> : <MessageSquareText className="size-[18px]" />}
+            {m.channel === 'email' ? <Mail className="size-[18px]" /> : m.channel === 'push' ? <BellRing className="size-[18px]" /> : <MessageSquareText className="size-[18px]" />}
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{m.subject}</p>

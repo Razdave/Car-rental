@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AVAILABLE_LOCATIONS, CARS_DATA } from '../data/cars';
-import type { Booking, Car, CustomerVerification, FilterOptions } from '../types/car';
-import { backend, type Profile } from '../lib/backend';
+import type { Booking, Car, CustomerVerification, FilterOptions, Ride } from '../types/car';
+import { backend, isStaffRole, type Profile } from '../lib/backend';
 import { addDays, todayISO } from '../lib/dates';
 import { DEFAULT_FILTERS } from '../lib/filters';
 import type { BookingDraft } from '../lib/pricing';
@@ -32,7 +32,10 @@ interface AppState {
   // Account
   profile: Profile | null;
   authReady: boolean;
+  /** Staff, managers and admins (the /admin dashboard). */
   isStaff: boolean;
+  /** Chauffeur drivers (the /driver screen). */
+  isDriver: boolean;
   setProfile: (p: Profile | null) => void;
   /** Screening status of the signed-in customer (null while loading or signed out). */
   verification: CustomerVerification | null;
@@ -50,6 +53,11 @@ interface AppState {
   refreshBookings: () => Promise<void>;
   cancelBooking: (id: string) => Promise<boolean>;
   extendBooking: (id: string, amount: number) => Promise<boolean>;
+
+  // Chauffeur rides (customer)
+  rides: Ride[];
+  upsertRide: (ride: Ride) => void;
+  refreshRides: () => Promise<void>;
 
   // Search context shared by Home → Explore → Booking
   filters: FilterOptions;
@@ -96,6 +104,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => readStored('aurevon.guestFavorites', []));
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [rides, setRides] = useState<Ride[]>([]);
+  const ridesRef = useRef<Ride[]>([]);
+  ridesRef.current = rides;
   const [verification, setVerification] = useState<CustomerVerification | null>(null);
 
   const [filters, setFilters] = useState<FilterOptions>(DEFAULT_FILTERS);
@@ -197,6 +208,34 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return backend.onMyBookingsChange(() => void refreshBookings());
   }, [authReady, profile?.id, refreshBookings]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const refreshRides = useCallback(async () => {
+    try {
+      setRides(await backend.listMyRides());
+    } catch (error) {
+      console.warn('Could not load rides.', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+    if (!profile) {
+      setRides([]);
+      return;
+    }
+    void refreshRides();
+    const off = backend.onMyRidesChange(() => void refreshRides());
+    // Safety net while a ride is open: refresh every 20 s even if a live update is missed.
+    const poll = window.setInterval(() => {
+      if (ridesRef.current.some((r) => r.status === 'requested' || r.status === 'accepted' || r.status === 'in_progress')) void refreshRides();
+    }, 20000);
+    return () => {
+      off();
+      window.clearInterval(poll);
+    };
+  }, [authReady, profile?.id, refreshRides]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const upsertRide = useCallback((ride: Ride) => setRides((prev) => [ride, ...prev.filter((r) => r.id !== ride.id)]), []);
+
   useEffect(() => {
     if (!profile) writeStored('aurevon.guestFavorites', favorites);
   }, [favorites, profile]);
@@ -218,6 +257,22 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     void refreshVerification();
     return backend.onMyBookingsChange(() => void refreshVerification());
   }, [profile?.id, refreshVerification]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Apply an invite code saved from /signin?ref=CODE once the person is signed in.
+  useEffect(() => {
+    const code = readStored<string | null>('aurevon.pendingReferral', null);
+    if (!profile || !code) return;
+    writeStored('aurevon.pendingReferral', null);
+    if (profile.referred || code === profile.referralCode) return;
+    backend
+      .applyReferralCode(code)
+      .then(async (name) => {
+        showToast(`Invite from ${name} applied — your reward arrives after your first trip`, 'success');
+        const p = await backend.getProfile();
+        if (p) setProfile(p);
+      })
+      .catch((e) => showToast(e instanceof Error ? e.message : 'The invite code couldn’t be applied', 'error'));
+  }, [profile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => writeStored('aurevon.pickup', pickupLocation), [pickupLocation]);
   useEffect(() => writeStored('aurevon.return', returnLocation), [returnLocation]);
@@ -285,8 +340,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     await backend.signOut();
-    setProfile(backend.kind === 'local' ? await backend.getProfile() : null);
-    setBookings(backend.kind === 'local' ? await backend.listMyBookings() : []);
+    setProfile(null);
+    setBookings([]);
+    setRides([]);
     setFavorites([]);
     showToast('Signed out');
   }, [showToast]);
@@ -302,14 +358,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [locationPicker]
   );
 
-  const isStaff = Boolean(profile && profile.role !== 'customer');
+  const isStaff = isStaffRole(profile?.role);
+  const isDriver = profile?.role === 'driver';
 
   const value = useMemo<AppState>(
     () => ({
       cars, fleetSource, getCar, unavailableIds,
-      profile, authReady, isStaff, setProfile, updateProfile, signOut, verification, refreshVerification,
+      profile, authReady, isStaff, isDriver, setProfile, updateProfile, signOut, verification, refreshVerification,
       favorites, toggleFavorite,
       bookings, upsertBooking, refreshBookings, cancelBooking, extendBooking,
+      rides, upsertRide, refreshRides,
       filters, setFilters, resetFilters, trip, setTrip, pickupLocation, returnLocation,
       draft, setDraft,
       filterSheetOpen, setFilterSheetOpen, notificationsOpen, setNotificationsOpen,
@@ -317,8 +375,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       toasts, showToast, dismissToast
     }),
     [
-      cars, fleetSource, getCar, unavailableIds, profile, authReady, isStaff, updateProfile, signOut, verification, refreshVerification, favorites, toggleFavorite,
-      bookings, upsertBooking, refreshBookings, cancelBooking, extendBooking, filters, resetFilters, trip, pickupLocation,
+      cars, fleetSource, getCar, unavailableIds, profile, authReady, isStaff, isDriver, updateProfile, signOut, verification, refreshVerification, favorites, toggleFavorite,
+      bookings, upsertBooking, refreshBookings, cancelBooking, extendBooking, rides, upsertRide, refreshRides, filters, resetFilters, trip, pickupLocation,
       returnLocation, draft, setDraft, filterSheetOpen, notificationsOpen, locationPicker, selectLocation, toasts, showToast, dismissToast
     ]
   );

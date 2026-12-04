@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { CalendarPlus, CheckCircle2, ChevronRight, Clock, CreditCard, FileQuestion, FileSignature, KeyRound, Loader2, MapPin, MessageSquare, QrCode, ShieldCheck, XCircle } from 'lucide-react';
+import { CalendarPlus, CheckCircle2, ChevronRight, Clock, CreditCard, FileQuestion, FileSignature, FileText, KeyRound, Loader2, MapPin, MessageSquare, QrCode, ShieldCheck, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppState } from '../../state/AppState';
 import { backend } from '../../lib/backend';
@@ -13,6 +13,7 @@ import { BookingSteps, PriceSummary } from '../booking/BookingParts';
 import { CancelBookingSheet } from '../booking/BookingSheets';
 import { DigitalKeyModal } from '../modals/DigitalKeyModal';
 import { ReviewForm } from '../cars/ReviewForm';
+import { SosButton } from '../safety/SosButton';
 import { Button, cn, LinkButton } from '../ui/Button';
 import { Card, Container, DetailHeader, EmptyState } from '../ui/Layout';
 
@@ -283,6 +284,14 @@ export const ConfirmationScreen: React.FC = () => {
               <ChevronRight className="size-5 shrink-0 text-ink-faint" />
             </Link>
           )}
+          <Link to={`/invoice/booking/${booking.id}`} className="flex min-h-16 items-center gap-3 p-4 hover:bg-surface">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2"><FileText className="size-5" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold">Invoice</span>
+              <span className="block text-sm text-ink-soft">View, print or save as PDF</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-ink-faint" />
+          </Link>
           <Link to={`/messages?booking=${booking.id}`} className="flex min-h-16 items-center gap-3 p-4 hover:bg-surface">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2"><MessageSquare className="size-5" /></span>
             <span className="min-w-0 flex-1">
@@ -303,6 +312,12 @@ export const ConfirmationScreen: React.FC = () => {
             <Button size="lg" className="sm:col-span-2" onClick={() => setKeyOpen(true)}>
               <KeyRound className="size-5" /> Open digital key
             </Button>
+          )}
+          {status === 'active' && (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3 sm:col-span-2">
+              <p className="text-sm text-ink-muted">Breakdown, accident or feeling unsafe?</p>
+              <SosButton bookingId={booking.id} as="customer" />
+            </div>
           )}
           {(status === 'pending' || status === 'confirmed') && (
             <Button variant="dark" size="lg" onClick={() => downloadBookingCalendar(booking)}>
