@@ -884,6 +884,13 @@ await db.exec(`update rides set status = 'cancelled', cancelled_by = 'system', c
 ok((await db.query(`select count(*)::int n from ride_service_vehicles where service_id = 'airport-transfer'`)).rows[0].n === 9, 'airport service offers 9 vehicles');
 ok((await db.query(`select count(*)::int n from ride_service_vehicles where service_id = 'events'`)).rows[0].n === 8, 'events service offers 8 vehicles');
 ok((await db.query(`select count(*)::int n from ride_service_vehicles where service_id = 'interstate'`)).rows[0].n === 9, 'inter-state service offers 9 vehicles');
+const airportIds = (await db.query(`select ride_class_id from ride_service_vehicles where service_id = 'airport-transfer' order by sort`)).rows.map((r) => r.ride_class_id);
+const eventIds = (await db.query(`select ride_class_id from ride_service_vehicles where service_id = 'events' order by sort`)).rows.map((r) => r.ride_class_id);
+const interstateIds = (await db.query(`select ride_class_id from ride_service_vehicles where service_id = 'interstate' order by sort`)).rows.map((r) => r.ride_class_id);
+ok(JSON.stringify(airportIds) === JSON.stringify(['mercedes-s-class','bmw-7-series','audi-a8','genesis-g90','mercedes-gls','range-rover-autobiography','lexus-lx-600','toyota-land-cruiser-300','toyota-alphard']), 'airport vehicle list matches specification');
+ok(JSON.stringify(eventIds) === JSON.stringify(['mercedes-s-class','mercedes-gls','range-rover-autobiography','bmw-7-series','lexus-lx-600','cadillac-escalade','toyota-land-cruiser-300','toyota-alphard']), 'events vehicle list matches specification');
+ok(JSON.stringify(interstateIds) === JSON.stringify(['toyota-land-cruiser-300','range-rover-autobiography','lexus-lx-600','mercedes-gls','toyota-prado','lexus-gx','bmw-x7','nissan-patrol','infiniti-qx80']), 'inter-state vehicle list matches specification');
+ok((await db.query(`select count(*)::int n from ride_classes where listed and coalesce(image_path, '') <> ''`)).rows[0].n === 15, 'every offered chauffeur vehicle has a photo');
 const firstAirport = (await db.query(`select ride_class_id from ride_service_vehicles where service_id = 'airport-transfer' order by sort limit 1`)).rows[0].ride_class_id;
 ok(firstAirport === 'mercedes-s-class', 'vehicles keep the order given (S-Class first for airport)');
 ok((await db.query(`select count(*)::int n from ride_classes where listed`)).rows[0].n === 15, '15 vehicle models offered; old generic classes kept but unlisted');

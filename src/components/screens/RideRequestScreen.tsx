@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AddStopField, StopList } from '../rides/RideTools';
+import { PHOTO_CREDITS } from '../../data/photoCredits';
 import { CalendarClock, CalendarHeart, Check, MapPinned, PlaneLanding, LocateFixed, Loader2, MapPin, Minus, Plus, TicketPercent, TrendingUp, X, Zap } from 'lucide-react';
 import type { RideClass, RideService, ServiceZone, ZoneFare } from '../../types/car';
 import { backend } from '../../lib/backend';
@@ -234,18 +235,31 @@ export const RideRequestScreen: React.FC = () => {
                     aria-checked={classId === c.id}
                     onClick={() => setClassId(c.id)}
                     className={cn(
-                      'relative rounded-2xl border bg-white p-4 text-left transition-colors',
+                      'relative overflow-hidden rounded-2xl border bg-white text-left transition-colors',
                       classId === c.id ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-soft'
                     )}
                   >
-                    {classId === c.id && <Check className="absolute right-3 top-3 size-4" />}
-                    <p className="pr-5 font-extrabold">{c.name}</p>
+                    {c.imageUrl ? (
+                      <img src={c.imageUrl} alt={c.name} loading="lazy" className="aspect-[16/10] w-full bg-surface-2 object-cover" />
+                    ) : (
+                      <span className="flex aspect-[16/10] w-full items-center justify-center bg-surface-2 text-xs text-ink-soft">Photo coming soon</span>
+                    )}
+                    {classId === c.id && <span className="absolute right-2.5 top-2.5 flex size-7 items-center justify-center rounded-full bg-ink text-white shadow"><Check className="size-4" /></span>}
+                    <div className="p-4 pt-3">
+                    <p className="font-extrabold">{c.name}</p>
                     <p className="mt-0.5 text-xs text-ink-soft">{c.category || c.description}</p>
                     <p className="mt-2 text-sm font-bold">{formatNaira(rideRateFor(c, zone, zoneFares).hourly)}<span className="font-semibold text-ink-soft">/h · {c.seats} passengers</span></p>
                     {m > 1 && <p className="text-xs text-ink-soft">Minimum {m} h</p>}
+                    </div>
                   </button>
                 ))}
               </div>
+              {cls?.imageUrl && PHOTO_CREDITS[cls.imageUrl] && (
+                <p className="mt-2 text-xs text-ink-soft">
+                  Illustrative photo of the model — your car may differ in colour and trim. Photo:{' '}
+                  <a href={PHOTO_CREDITS[cls.imageUrl].source} target="_blank" rel="noreferrer" className="underline">{PHOTO_CREDITS[cls.imageUrl].author}</a>, {PHOTO_CREDITS[cls.imageUrl].license}, via Wikimedia Commons.
+                </p>
+              )}
             </section>
 
             <section className="space-y-4">

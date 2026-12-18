@@ -11,6 +11,73 @@ export interface PhotoCredit {
 }
 
 export const PHOTO_CREDITS: Record<string, PhotoCredit> = {
+  // Chauffeur service vehicles (migration 20261130000016)
+  "/images/fleet/mercedes-s-class.jpg": {
+      "author": "Alexander-93",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W223_1X7A7340.jpg",
+      "title": "Mercedes-Benz W223 1X7A7340.jpg"
+  },
+  "/images/fleet/bmw-7-series.jpg": {
+      "author": "Ethan Llamas",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:BMW_760i_G70_xDrive_Black_Sapphire_Metallic_01.jpg",
+      "title": "BMW 760i G70 xDrive Black Sapphire Metallic 01.jpg"
+  },
+  "/images/fleet/audi-a8.jpg": {
+      "author": "Alexander Migl",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Audi_A8_D5_(2021)_1X7A6342.jpg",
+      "title": "Audi A8 D5 (2021) 1X7A6342.jpg"
+  },
+  "/images/fleet/genesis-g90.jpg": {
+      "author": "Ethan Llamas",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2023_Genesis_G90_3.5T_LWB_48V_RS4_AWD_in_Tasman_Blue,_front_left,_07-05-2024.jpg",
+      "title": "2023 Genesis G90 3.5T LWB 48V RS4 AWD in Tasman Blue, front left, 07-05-2024.jpg"
+  },
+  "/images/fleet/mercedes-gls.jpg": {
+      "author": "Tokumeigakarinoaoshima",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_GLS_450d_4MATIC_(X167)_front.jpg",
+      "title": "Mercedes-Benz GLS 450d 4MATIC (X167) front.jpg"
+  },
+  "/images/fleet/range-rover-autobiography.jpg": {
+      "author": "Vauxford",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2023_Land_Rover_Range_Rover_SV_Automatic_4.4_Front.jpg",
+      "title": "2023 Land Rover Range Rover SV Automatic 4.4 Front.jpg"
+  },
+  "/images/fleet/lexus-lx-600.jpg": {
+      "author": "Kevauto",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2023_Lexus_LX_600,_front_6.13.24.jpg",
+      "title": "2023 Lexus LX 600, front 6.13.24.jpg"
+  },
+  "/images/fleet/toyota-alphard.jpg": {
+      "author": "Ethan Llamas",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2024_Toyota_Alphard_2.5_HEV,_front_left,_05-24-2024.jpg",
+      "title": "2024 Toyota Alphard 2.5 HEV, front left, 05-24-2024.jpg"
+  },
+  "/images/fleet/bmw-x7.jpg": {
+      "author": "Ethan Llamas",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:BMW_X7_G07_M50i_Alpine_White_-_front.jpg",
+      "title": "BMW X7 G07 M50i Alpine White - front.jpg"
+  },
+  "/images/fleet/nissan-patrol.jpg": {
+      "author": "Ethan Llamas",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2024_Nissan_Patrol_Royale_3.5_V6_(1).jpg",
+      "title": "2024 Nissan Patrol Royale 3.5 V6 (1).jpg"
+  },
+  "/images/fleet/infiniti-qx80.jpg": {
+      "author": "OWS Photography",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Infiniti_QX80_(Z62)_Washington_DC_Metro_Area,_USA_(1).jpg",
+      "title": "Infiniti QX80 (Z62) Washington DC Metro Area, USA (1).jpg"
+  },
   "/images/fleet/toyota-prado.jpg": {
     "author": "Ethan Llamas",
     "license": "CC BY-SA 4.0",

@@ -114,14 +114,17 @@ export const HomeScreen: React.FC = () => {
         <p className="mb-3 text-xs font-bold uppercase tracking-wider text-ink-muted">Chauffeur services</p>
         <div className="grid gap-3 sm:grid-cols-3">
           {[
-            { id: 'airport-transfer', title: 'Airport pickup & transfer', text: 'S-Class, 7 Series, A8, G90, Range Rover and more', icon: PlaneLanding },
-            { id: 'events', title: 'Events pickup & drop-off', text: 'Weddings, galas and corporate events in style', icon: CalendarHeart },
-            { id: 'interstate', title: 'Inter-state trips', text: 'Land Cruiser, LX 600, Patrol, QX80 and more', icon: MapPinned }
+            { id: 'airport-transfer', title: 'Airport pickup & transfer', text: 'S-Class, 7 Series, A8, G90, Range Rover and more', icon: PlaneLanding, img: '/images/fleet/mercedes-s-class.jpg' },
+            { id: 'events', title: 'Events pickup & drop-off', text: 'Weddings, galas and corporate events in style', icon: CalendarHeart, img: '/images/fleet/range-rover-autobiography.jpg' },
+            { id: 'interstate', title: 'Inter-state trips', text: 'Land Cruiser, LX 600, Patrol, QX80 and more', icon: MapPinned, img: '/images/fleet/toyota-lc300.jpg' }
           ].map((s) => (
-            <Link key={s.id} to={`/rides/new?service=${s.id}`} className="flex items-center gap-3 rounded-3xl border border-line bg-white p-4 shadow-card transition-shadow hover:shadow-lift">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand"><s.icon className="size-6" /></span>
-              <span className="min-w-0 flex-1"><span className="block font-extrabold">{s.title}</span><span className="block text-sm text-ink-soft">{s.text}</span></span>
-              <ChevronRight className="size-5 shrink-0 text-ink-faint" />
+            <Link key={s.id} to={`/rides/new?service=${s.id}`} className="overflow-hidden rounded-3xl border border-line bg-white shadow-card transition-shadow hover:shadow-lift">
+              <img src={s.img} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+              <span className="flex items-center gap-3 p-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand"><s.icon className="size-5" /></span>
+                <span className="min-w-0 flex-1"><span className="block font-extrabold">{s.title}</span><span className="block text-sm text-ink-soft">{s.text}</span></span>
+                <ChevronRight className="size-5 shrink-0 text-ink-faint" />
+              </span>
             </Link>
           ))}
         </div>

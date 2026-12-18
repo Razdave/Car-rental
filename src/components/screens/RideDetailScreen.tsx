@@ -4,7 +4,7 @@ import { CalendarClock, Car, Check, FileText, Loader2, MessageCircle, MessageSqu
 import type { Ride } from '../../types/car';
 import { backend } from '../../lib/backend';
 import { useAppState } from '../../state/AppState';
-import { canChangeRide, formatRideTime, formatSurge, RIDE_STATUS, rideWhen } from '../../lib/rides';
+import { canChangeRide, formatRideTime, formatSurge, RIDE_STATUS, rideWhen, vehicleImage } from '../../lib/rides';
 import { formatNaira } from '../../utils/currency';
 import { CancelRideSheet, RescheduleRideSheet, RideRoute, RideStatusPill } from '../rides/RideParts';
 import { LiveMap, RateRideCard, RideChatSheet, useRidePosition } from '../rides/RideExtras';
@@ -121,6 +121,12 @@ export const RideDetailScreen: React.FC = () => {
       <Container className="max-w-4xl py-6">
         <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-8">
           <div className="space-y-4">
+            {vehicleImage(ride.rideClassId) && (
+              <Card className="overflow-hidden">
+                <img src={vehicleImage(ride.rideClassId)} alt={ride.rideClassName} className="aspect-[16/8] w-full object-cover" />
+                <p className="px-5 py-3 text-sm"><span className="font-extrabold">{ride.rideClassName}</span>{ride.serviceName ? <span className="text-ink-soft"> · {ride.serviceName}</span> : null}</p>
+              </Card>
+            )}
             <Card className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-sm text-ink-muted">{ride.cancelReason && ride.status === 'cancelled' ? ride.cancelReason : RIDE_STATUS[ride.status].customer}</p>

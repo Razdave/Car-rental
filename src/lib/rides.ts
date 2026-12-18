@@ -7,21 +7,21 @@ import { TAX_RATE } from './pricing';
  * Hourly rates and minimum hours are placeholders.
  */
 export const DEFAULT_RIDE_CLASSES: RideClass[] = [
-  { id: 'mercedes-s-class', name: 'Mercedes-Benz S-Class', category: 'Executive sedan', description: 'Executive sedan · up to 3 passengers', seats: 3, pricePerHour: 120000, minHours: 1 },
-  { id: 'bmw-7-series', name: 'BMW 7 Series', category: 'Executive sedan', description: 'Executive sedan · up to 3 passengers', seats: 3, pricePerHour: 110000, minHours: 1 },
-  { id: 'audi-a8', name: 'Audi A8', category: 'Executive sedan', description: 'Executive sedan · up to 3 passengers', seats: 3, pricePerHour: 100000, minHours: 1 },
-  { id: 'genesis-g90', name: 'Genesis G90', category: 'Executive sedan', description: 'Executive sedan · up to 3 passengers', seats: 3, pricePerHour: 90000, minHours: 1 },
-  { id: 'mercedes-gls', name: 'Mercedes-Benz GLS', category: 'Luxury SUV', description: 'Luxury SUV · up to 6 passengers', seats: 6, pricePerHour: 100000, minHours: 1 },
-  { id: 'range-rover-autobiography', name: 'Range Rover Autobiography', category: 'Luxury SUV', description: 'Luxury SUV · up to 4 passengers', seats: 4, pricePerHour: 130000, minHours: 1 },
-  { id: 'lexus-lx-600', name: 'Lexus LX 600', category: 'Luxury SUV', description: 'Luxury SUV · up to 6 passengers', seats: 6, pricePerHour: 110000, minHours: 1 },
-  { id: 'toyota-land-cruiser-300', name: 'Toyota Land Cruiser 300', category: 'Full-size SUV', description: 'Full-size SUV · up to 6 passengers', seats: 6, pricePerHour: 80000, minHours: 1 },
-  { id: 'toyota-alphard', name: 'Toyota Alphard', category: 'Luxury people carrier', description: 'Luxury people carrier · up to 6 passengers', seats: 6, pricePerHour: 85000, minHours: 1 },
-  { id: 'cadillac-escalade', name: 'Cadillac Escalade', category: 'Luxury SUV', description: 'Luxury SUV · up to 6 passengers', seats: 6, pricePerHour: 110000, minHours: 1 },
-  { id: 'toyota-prado', name: 'Toyota Prado', category: 'SUV', description: 'SUV · up to 6 passengers', seats: 6, pricePerHour: 50000, minHours: 1 },
-  { id: 'lexus-gx', name: 'Lexus GX', category: 'SUV', description: 'SUV · up to 6 passengers', seats: 6, pricePerHour: 60000, minHours: 1 },
-  { id: 'bmw-x7', name: 'BMW X7', category: 'Luxury SUV', description: 'Luxury SUV · up to 6 passengers', seats: 6, pricePerHour: 100000, minHours: 1 },
-  { id: 'nissan-patrol', name: 'Nissan Patrol', category: 'Full-size SUV', description: 'Full-size SUV · up to 6 passengers', seats: 6, pricePerHour: 70000, minHours: 1 },
-  { id: 'infiniti-qx80', name: 'Infiniti QX80', category: 'Full-size SUV', description: 'Full-size SUV · up to 6 passengers', seats: 6, pricePerHour: 75000, minHours: 1 }
+  { id: 'mercedes-s-class', imageUrl: '/images/fleet/mercedes-s-class.jpg', name: 'Mercedes-Benz S-Class', category: 'Executive sedan', description: 'Executive sedan · up to 3 passengers', seats: 3, pricePerHour: 120000, minHours: 1 },
+  { id: 'bmw-7-series', imageUrl: '/images/fleet/bmw-7-series.jpg', name: 'BMW 7 Series', category: 'Executive sedan', description: 'Executive sedan · up to 3 passengers', seats: 3, pricePerHour: 110000, minHours: 1 },
+  { id: 'audi-a8', imageUrl: '/images/fleet/audi-a8.jpg', name: 'Audi A8', category: 'Executive sedan', description: 'Executive sedan · up to 3 passengers', seats: 3, pricePerHour: 100000, minHours: 1 },
+  { id: 'genesis-g90', imageUrl: '/images/fleet/genesis-g90.jpg', name: 'Genesis G90', category: 'Executive sedan', description: 'Executive sedan · up to 3 passengers', seats: 3, pricePerHour: 90000, minHours: 1 },
+  { id: 'mercedes-gls', imageUrl: '/images/fleet/mercedes-gls.jpg', name: 'Mercedes-Benz GLS', category: 'Luxury SUV', description: 'Luxury SUV · up to 6 passengers', seats: 6, pricePerHour: 100000, minHours: 1 },
+  { id: 'range-rover-autobiography', imageUrl: '/images/fleet/range-rover-autobiography.jpg', name: 'Range Rover Autobiography', category: 'Luxury SUV', description: 'Luxury SUV · up to 4 passengers', seats: 4, pricePerHour: 130000, minHours: 1 },
+  { id: 'lexus-lx-600', imageUrl: '/images/fleet/lexus-lx-600.jpg', name: 'Lexus LX 600', category: 'Luxury SUV', description: 'Luxury SUV · up to 6 passengers', seats: 6, pricePerHour: 110000, minHours: 1 },
+  { id: 'toyota-land-cruiser-300', imageUrl: '/images/fleet/toyota-lc300.jpg', name: 'Toyota Land Cruiser 300', category: 'Full-size SUV', description: 'Full-size SUV · up to 6 passengers', seats: 6, pricePerHour: 80000, minHours: 1 },
+  { id: 'toyota-alphard', imageUrl: '/images/fleet/toyota-alphard.jpg', name: 'Toyota Alphard', category: 'Luxury people carrier', description: 'Luxury people carrier · up to 6 passengers', seats: 6, pricePerHour: 85000, minHours: 1 },
+  { id: 'cadillac-escalade', imageUrl: '/images/fleet/cadillac-escalade-2025.jpg', name: 'Cadillac Escalade', category: 'Luxury SUV', description: 'Luxury SUV · up to 6 passengers', seats: 6, pricePerHour: 110000, minHours: 1 },
+  { id: 'toyota-prado', imageUrl: '/images/fleet/toyota-prado.jpg', name: 'Toyota Prado', category: 'SUV', description: 'SUV · up to 6 passengers', seats: 6, pricePerHour: 50000, minHours: 1 },
+  { id: 'lexus-gx', imageUrl: '/images/fleet/lexus-gx460.jpg', name: 'Lexus GX', category: 'SUV', description: 'SUV · up to 6 passengers', seats: 6, pricePerHour: 60000, minHours: 1 },
+  { id: 'bmw-x7', imageUrl: '/images/fleet/bmw-x7.jpg', name: 'BMW X7', category: 'Luxury SUV', description: 'Luxury SUV · up to 6 passengers', seats: 6, pricePerHour: 100000, minHours: 1 },
+  { id: 'nissan-patrol', imageUrl: '/images/fleet/nissan-patrol.jpg', name: 'Nissan Patrol', category: 'Full-size SUV', description: 'Full-size SUV · up to 6 passengers', seats: 6, pricePerHour: 70000, minHours: 1 },
+  { id: 'infiniti-qx80', imageUrl: '/images/fleet/infiniti-qx80.jpg', name: 'Infiniti QX80', category: 'Full-size SUV', description: 'Full-size SUV · up to 6 passengers', seats: 6, pricePerHour: 75000, minHours: 1 }
 ];
 
 export const DEFAULT_RIDE_SERVICES: RideService[] = [
@@ -29,6 +29,9 @@ export const DEFAULT_RIDE_SERVICES: RideService[] = [
   { id: 'events', name: 'Events pickup & drop-off', description: 'Weddings, galas, red-carpet and corporate events — on time, dressed for the occasion.', vehicles: [{ rideClassId: 'mercedes-s-class', minHours: 3 }, { rideClassId: 'mercedes-gls', minHours: 3 }, { rideClassId: 'range-rover-autobiography', minHours: 3 }, { rideClassId: 'bmw-7-series', minHours: 3 }, { rideClassId: 'lexus-lx-600', minHours: 3 }, { rideClassId: 'cadillac-escalade', minHours: 3 }, { rideClassId: 'toyota-land-cruiser-300', minHours: 3 }, { rideClassId: 'toyota-alphard', minHours: 3 }] },
   { id: 'interstate', name: 'Inter-state trips', description: 'City-to-city travel in rugged, comfortable SUVs with experienced long-distance drivers.', vehicles: [{ rideClassId: 'toyota-land-cruiser-300', minHours: 4 }, { rideClassId: 'range-rover-autobiography', minHours: 4 }, { rideClassId: 'lexus-lx-600', minHours: 4 }, { rideClassId: 'mercedes-gls', minHours: 4 }, { rideClassId: 'toyota-prado', minHours: 4 }, { rideClassId: 'lexus-gx', minHours: 4 }, { rideClassId: 'bmw-x7', minHours: 4 }, { rideClassId: 'nissan-patrol', minHours: 4 }, { rideClassId: 'infiniti-qx80', minHours: 4 }] }
 ];
+
+/** Photo for a vehicle model (also for rides booked before photos were stored with the vehicle). */
+export const vehicleImage = (rideClassId: string) => DEFAULT_RIDE_CLASSES.find((c) => c.id === rideClassId)?.imageUrl ?? '';
 
 /** Vehicles a service offers, in its order, with that service's minimum hours. */
 export function vehiclesFor(service: RideService | undefined, classes: RideClass[]) {

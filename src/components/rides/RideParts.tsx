@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowDown, CalendarClock, ChevronRight, Clock, Users } from 'lucide-react';
 import type { Ride } from '../../types/car';
 import { backend } from '../../lib/backend';
-import { formatRideTime, isoToLagosWall, lagosWallToIso, RIDE_STATUS, rideWhen, scheduleBounds } from '../../lib/rides';
+import { formatRideTime, isoToLagosWall, lagosWallToIso, RIDE_STATUS, rideWhen, scheduleBounds, vehicleImage } from '../../lib/rides';
 import { formatNaira } from '../../utils/currency';
 import { useAppState } from '../../state/AppState';
 import { Field } from '../booking/BookingParts';
@@ -40,7 +40,8 @@ export const RideMeta: React.FC<{ ride: Ride }> = ({ ride }) => (
 export const RideCard: React.FC<{ ride: Ride }> = ({ ride }) => (
   <Link to={`/rides/${ride.id}`} className="block rounded-3xl border border-line bg-white p-4 shadow-card transition-shadow hover:shadow-lift">
     <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
+      {vehicleImage(ride.rideClassId) && <img src={vehicleImage(ride.rideClassId)} alt="" className="h-16 w-24 shrink-0 rounded-xl object-cover" />}
+      <div className="min-w-0 flex-1">
         <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">{ride.serviceName ? `${ride.serviceName} · ` : ''}{ride.id}</p>
         <p className="mt-0.5 font-extrabold">{ride.rideClassName}</p>
         <div className="mt-2"><RideRoute ride={ride} compact /></div>

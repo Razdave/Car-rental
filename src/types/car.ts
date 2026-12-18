@@ -247,6 +247,8 @@ export interface RideClass {
   name: string;
   /** e.g. "Executive sedan". */
   category?: string;
+  /** Photo shown when choosing the vehicle. */
+  imageUrl?: string;
   description: string;
   seats: number;
   pricePerHour: number;

@@ -7,6 +7,7 @@ import type {
 import { emptyVerification } from '../verification';
 import { AVAILABLE_LOCATIONS, INITIAL_EXTRA_SERVICES, USER_PROFILE } from '../../data/cars';
 import { clientStatusFor } from '../api';
+import { vehicleImage } from '../rides';
 import type { Backend, CarInput, Profile } from './types';
 
 /** All bookings, blocks and times are in the business's local time (Lagos, UTC+1, no DST). */
@@ -670,7 +671,10 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       const { data, error } = await client.from('ride_classes').select('*').eq('active', true).eq('listed', true).order('sort');
       fail(error);
       return data.map(
-        (r): RideClass => ({ id: r.id, name: r.name, category: r.category, description: r.description, seats: r.seats, pricePerHour: r.price_per_hour, minHours: r.min_hours })
+        (r): RideClass => ({
+          id: r.id, name: r.name, category: r.category, description: r.description, seats: r.seats, pricePerHour: r.price_per_hour,
+          minHours: r.min_hours, imageUrl: r.image_path ? imageUrl(client, r.image_path) : vehicleImage(r.id)
+        })
       );
     },
     async listRideServices() {
