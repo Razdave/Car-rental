@@ -10,6 +10,7 @@ import { Sheet } from '../ui/Sheet';
 import { Pill } from './AdminParts';
 import { PackagesEditor } from './PackagesEditor';
 import { PHOTO_CREDITS } from '../../data/photoCredits';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 
 const CATEGORIES: Exclude<CarCategory, 'All'>[] = ['Sports', 'SUV', 'Luxury', 'Sedan'];
 
@@ -106,7 +107,7 @@ export const VehiclesPanel: React.FC<Props> = ({ cars, run }) => {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cars.map((c) => (
           <Card key={c.id} className="overflow-hidden">
-            <img src={c.imageUrl} alt="" className="aspect-[16/9] w-full object-cover" />
+            <VehicleImage src={c.imageUrl} fallbackSrc={fallbackVehicleImage(c.id)} alt="" className="aspect-[16/9] w-full object-cover" />
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -146,7 +147,7 @@ export const VehiclesPanel: React.FC<Props> = ({ cars, run }) => {
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {photos.map((p, i) => (
                   <div key={p + i} className="group relative overflow-hidden rounded-xl border border-line">
-                    <img src={p} alt="" className="aspect-[4/3] w-full object-cover" />
+                    <VehicleImage src={p} fallbackSrc={fallbackVehicleImage(editing.id)} alt="" className="aspect-[4/3] w-full object-cover" />
                     {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white">Cover</span>}
                     <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/60 p-1">
                       {i > 0 && (

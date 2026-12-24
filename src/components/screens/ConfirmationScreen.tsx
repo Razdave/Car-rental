@@ -16,6 +16,7 @@ import { ReviewForm } from '../cars/ReviewForm';
 import { SosButton } from '../safety/SosButton';
 import { Button, cn, LinkButton } from '../ui/Button';
 import { Card, Container, DetailHeader, EmptyState } from '../ui/Layout';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 
 const PAYMENT_COPY = {
   unpaid: 'Awaiting payment',
@@ -154,7 +155,7 @@ export const ConfirmationScreen: React.FC = () => {
         {/* Pass */}
         <Card className="mt-6 overflow-hidden">
           <div className="flex items-center gap-4 bg-ink p-5 text-white">
-            <img src={booking.car.imageUrl} alt="" className="h-16 w-24 shrink-0 rounded-xl object-cover" />
+            <VehicleImage src={booking.car.imageUrl} fallbackSrc={fallbackVehicleImage(booking.car.id)} alt="" className="h-16 w-24 shrink-0 rounded-xl object-cover" />
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-white/60">{booking.car.brand}</p>
               <p className="truncate text-lg font-bold">{booking.car.name}</p>

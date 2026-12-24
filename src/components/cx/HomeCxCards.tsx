@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, RotateCcw, Star } from 'lucide-react';
 import { useAppState } from '../../state/AppState';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 import { backend, managementStatusOf } from '../../lib/backend';
 import { addDays } from '../../lib/dates';
 import { LoyaltyCard } from './LoyaltyCard';
@@ -52,7 +53,7 @@ export const HomeCxCards: React.FC = () => {
           onClick={() => setTrip({ pickupDate: trip.pickupDate, returnDate: addDays(trip.pickupDate, nights) })}
           className="flex items-center gap-4 rounded-3xl border border-line bg-white p-3 pr-4 shadow-card transition-shadow hover:shadow-lift"
         >
-          <img src={rebookCar.imageUrl} alt="" className="h-14 w-20 shrink-0 rounded-2xl object-cover" />
+          <VehicleImage src={rebookCar.imageUrl} fallbackSrc={fallbackVehicleImage(rebookCar.id)} alt="" className="h-14 w-20 shrink-0 rounded-2xl object-cover" />
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand">
               <RotateCcw className="size-3.5" /> Book again

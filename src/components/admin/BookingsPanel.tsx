@@ -9,6 +9,7 @@ import { formatNaira } from '../../utils/currency';
 import { Button, cn } from '../ui/Button';
 import { EmptyState } from '../ui/Layout';
 import { AgreementPill, DepositPill, NEXT_ACTIONS, PaymentPill, StatusPill } from './AdminParts';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 
 interface BookingRowProps {
   booking: Booking;
@@ -51,7 +52,7 @@ export const BookingRow: React.FC<BookingRowProps> = ({ booking: b, run, onMessa
   return (
     <article className="rounded-3xl border border-line bg-white p-4 shadow-card">
       <div className="flex flex-wrap items-start gap-3">
-        <img src={b.car.imageUrl} alt="" className="h-14 w-20 shrink-0 rounded-xl object-cover" />
+        <VehicleImage src={b.car.imageUrl} fallbackSrc={fallbackVehicleImage(b.car.id)} alt="" className="h-14 w-20 shrink-0 rounded-xl object-cover" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-mono text-xs font-bold text-ink-soft">{b.id}</span>

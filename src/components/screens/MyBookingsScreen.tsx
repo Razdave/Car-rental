@@ -10,6 +10,7 @@ import { CancelBookingSheet, ExtendBookingSheet } from '../booking/BookingSheets
 import { DigitalKeyModal } from '../modals/DigitalKeyModal';
 import { Button, cn, LinkButton } from '../ui/Button';
 import { Container, EmptyState, PageTitle } from '../ui/Layout';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 
 type Tab = Booking['status'];
 const TABS: { id: Tab; label: string }[] = [
@@ -96,7 +97,7 @@ export const MyBookingsScreen: React.FC = () => {
           list.map((b) => (
             <article key={b.id} className="overflow-hidden rounded-[28px] border border-line/80 bg-white shadow-card">
               <Link to={`/bookings/${b.id}`} className="flex items-center gap-4 p-4 transition-colors hover:bg-surface sm:p-5">
-                <img src={b.car.imageUrl} alt="" className="h-20 w-28 shrink-0 rounded-2xl object-cover sm:w-32" />
+                <VehicleImage src={b.car.imageUrl} fallbackSrc={fallbackVehicleImage(b.car.id)} alt="" className="h-20 w-28 shrink-0 rounded-2xl object-cover sm:w-32" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge booking={b} />

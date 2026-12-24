@@ -4,6 +4,7 @@ import { CheckCircle2, Lock, MapPin, Unlock, Volume2, Wind, Zap } from 'lucide-r
 import type { Booking } from '../../types/car';
 import { cn } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 
 interface DigitalKeyModalProps {
   booking: Booking | null;
@@ -93,7 +94,7 @@ export const DigitalKeyModal: React.FC<DigitalKeyModalProps> = ({ booking, onClo
               </span>
             </div>
             <div className="mt-2 flex h-36 items-center justify-center overflow-hidden rounded-xl bg-black/40">
-              <img src={booking.car.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
+              <VehicleImage src={booking.car.imageUrl} fallbackSrc={fallbackVehicleImage(booking.car.id)} alt="" className="max-h-full max-w-full object-contain" />
             </div>
           </div>
 

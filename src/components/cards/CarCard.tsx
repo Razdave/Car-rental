@@ -5,6 +5,7 @@ import type { Car } from '../../types/car';
 import { useAppState } from '../../state/AppState';
 import { formatNaira } from '../../utils/currency';
 import { cn } from '../ui/Button';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 
 interface CarCardProps {
   car: Car;
@@ -41,7 +42,7 @@ export const CarCard: React.FC<CarCardProps> = ({ car, layout = 'standard', unav
           className="flex items-center gap-4 rounded-3xl border border-line/80 bg-white p-3 pr-14 shadow-card transition-shadow hover:shadow-lift sm:p-4 sm:pr-16"
         >
           <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface sm:h-24 sm:w-36">
-            <img src={car.imageUrl} alt="" className="size-full object-cover" loading="lazy" />
+            <VehicleImage src={car.imageUrl} fallbackSrc={fallbackVehicleImage(car.id)} alt="" className="size-full object-cover" loading="lazy" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">{car.brand}</p>
@@ -67,8 +68,9 @@ export const CarCard: React.FC<CarCardProps> = ({ car, layout = 'standard', unav
         className="flex h-full flex-col overflow-hidden rounded-[28px] border border-line/80 bg-white shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
       >
         <div className="relative aspect-[16/10] overflow-hidden bg-surface">
-          <img
+          <VehicleImage
             src={car.imageUrl}
+            fallbackSrc={fallbackVehicleImage(car.id)}
             alt=""
             loading="lazy"
             className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"

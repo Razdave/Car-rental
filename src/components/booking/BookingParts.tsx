@@ -2,6 +2,7 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import type { Car } from '../../types/car';
 import { formatNaira } from '../../utils/currency';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 import { cn } from '../ui/Button';
 
 const STEPS = ['Trip details', 'Payment', 'Done'];
@@ -31,7 +32,7 @@ export const BookingSteps: React.FC<{ current: 0 | 1 | 2 }> = ({ current }) => (
 
 export const CarSummary: React.FC<{ car: Car; detail: React.ReactNode }> = ({ car, detail }) => (
   <div className="flex items-center gap-3">
-    <img src={car.imageUrl} alt="" className="h-16 w-24 shrink-0 rounded-2xl object-cover" />
+    <VehicleImage src={car.imageUrl} fallbackSrc={fallbackVehicleImage(car.id)} alt="" className="h-16 w-24 shrink-0 rounded-2xl object-cover" />
     <div className="min-w-0">
       <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">{car.brand}</p>
       <p className="truncate font-bold">{car.name}</p>

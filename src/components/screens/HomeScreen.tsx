@@ -10,6 +10,7 @@ import { Button } from '../ui/Button';
 import { Container } from '../ui/Layout';
 import { FleetNotice } from '../ui/FleetNotice';
 import { HomeCxCards } from '../cx/HomeCxCards';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -90,7 +91,7 @@ export const HomeScreen: React.FC = () => {
           to={nextTrip.status === 'active' ? '/bookings?tab=active' : `/bookings/${nextTrip.id}`}
           className="mt-5 flex items-center gap-4 rounded-3xl border border-line bg-white p-3 pr-4 shadow-card transition-shadow hover:shadow-lift"
         >
-          <img src={nextTrip.car.imageUrl} alt="" className="h-16 w-20 shrink-0 rounded-2xl object-cover" />
+          <VehicleImage src={nextTrip.car.imageUrl} fallbackSrc={fallbackVehicleImage(nextTrip.car.id)} alt="" className="h-16 w-20 shrink-0 rounded-2xl object-cover" />
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand">
               <CalendarClock className="size-3.5" />
@@ -119,7 +120,7 @@ export const HomeScreen: React.FC = () => {
             { id: 'interstate', title: 'Inter-state trips', text: 'Land Cruiser, LX 600, Patrol, QX80 and more', icon: MapPinned, img: '/images/fleet/toyota-lc300.jpg' }
           ].map((s) => (
             <Link key={s.id} to={`/rides/new?service=${s.id}`} className="overflow-hidden rounded-3xl border border-line bg-white shadow-card transition-shadow hover:shadow-lift">
-              <img src={s.img} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+              <VehicleImage src={s.img} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
               <span className="flex items-center gap-3 p-4">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand"><s.icon className="size-5" /></span>
                 <span className="min-w-0 flex-1"><span className="block font-extrabold">{s.title}</span><span className="block text-sm text-ink-soft">{s.text}</span></span>

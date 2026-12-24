@@ -9,6 +9,7 @@ import { useAppState } from '../../state/AppState';
 import { Field } from '../booking/BookingParts';
 import { Button, cn } from '../ui/Button';
 import { Sheet } from '../ui/Sheet';
+import { VehicleImage } from '../cars/VehicleImage';
 
 export const RideStatusPill: React.FC<{ ride: Ride; className?: string }> = ({ ride, className }) => (
   <span className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold', RIDE_STATUS[ride.status].tone, className)}>
@@ -40,7 +41,7 @@ export const RideMeta: React.FC<{ ride: Ride }> = ({ ride }) => (
 export const RideCard: React.FC<{ ride: Ride }> = ({ ride }) => (
   <Link to={`/rides/${ride.id}`} className="block rounded-3xl border border-line bg-white p-4 shadow-card transition-shadow hover:shadow-lift">
     <div className="flex items-start justify-between gap-3">
-      {vehicleImage(ride.rideClassId) && <img src={vehicleImage(ride.rideClassId)} alt="" className="h-16 w-24 shrink-0 rounded-xl object-cover" />}
+      {vehicleImage(ride.rideClassId) && <VehicleImage src={vehicleImage(ride.rideClassId)} alt="" className="h-16 w-24 shrink-0 rounded-xl object-cover" />}
       <div className="min-w-0 flex-1">
         <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">{ride.serviceName ? `${ride.serviceName} · ` : ''}{ride.id}</p>
         <p className="mt-0.5 font-extrabold">{ride.rideClassName}</p>

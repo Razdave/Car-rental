@@ -1,13 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AddStopField, StopList } from '../rides/RideTools';
 import { PHOTO_CREDITS } from '../../data/photoCredits';
 import { CalendarClock, CalendarHeart, Check, MapPinned, PlaneLanding, LocateFixed, Loader2, MapPin, Minus, Plus, TicketPercent, TrendingUp, X, Zap } from 'lucide-react';
 import type { RideClass, RideService, ServiceZone, ZoneFare } from '../../types/car';
 import { backend } from '../../lib/backend';
-import { formatSurge, lagosWallToIso, MAX_RIDE_HOURS, quoteRide, rideRateFor, scheduleBounds, vehiclesFor, zoneForPoint } from '../../lib/rides';
+import { formatSurge, lagosWallToIso, MAX_RIDE_HOURS, quoteRide, rideRateFor, scheduleBounds, vehicleImage, vehiclesFor, zoneForPoint } from '../../lib/rides';
 import { currentPosition } from '../../lib/share';
 import { TileMap } from '../map/TileMap';
+import { VehicleImage } from '../cars/VehicleImage';
 import { useAppState } from '../../state/AppState';
 import { formatNaira } from '../../utils/currency';
 import { Field } from '../booking/BookingParts';
@@ -44,6 +45,8 @@ export const RideRequestScreen: React.FC = () => {
   // Prefill from the account panel's quick-book form (/rides/new?pickup=…&dropoff=…&zone=…&class=…).
   const [pickup, setPickup] = useState(params.get('pickup') ?? '');
   const [dropoff, setDropoff] = useState(params.get('dropoff') ?? '');
+  const pickupAddressRef = useRef<HTMLInputElement>(null);
+  const dropoffAddressRef = useRef<HTMLInputElement>(null);
   const [stops, setStops] = useState<string[]>([]);
   const [timing, setTiming] = useState<'now' | 'later'>('now');
   const bounds = scheduleBounds();
@@ -157,8 +160,18 @@ export const RideRequestScreen: React.FC = () => {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!cls) return;
-    setBusy(true);
     setError(null);
+    if (pickup.trim().length < 3) {
+      setError('Enter the pick-up address.');
+      pickupAddressRef.current?.focus();
+      return;
+    }
+    if (dropoff.trim().length < 3) {
+      setError('Enter the drop-off address.');
+      dropoffAddressRef.current?.focus();
+      return;
+    }
+    setBusy(true);
     try {
       const ride = await backend.requestRide({
         serviceId: service?.id ?? null,
@@ -241,11 +254,7 @@ export const RideRequestScreen: React.FC = () => {
                       classId === c.id ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-soft'
                     )}
                   >
-                    {c.imageUrl ? (
-                      <img src={c.imageUrl} alt={c.name} loading="lazy" className="aspect-[16/10] w-full bg-surface-2 object-cover" />
-                    ) : (
-                      <span className="flex aspect-[16/10] w-full items-center justify-center bg-surface-2 text-xs text-ink-soft">Photo coming soon</span>
-                    )}
+                    <VehicleImage src={c.imageUrl} fallbackSrc={vehicleImage(c.id)} alt={c.name} loading="lazy" className="aspect-[16/10] w-full bg-surface-2 object-cover" />
                     {classId === c.id && <span className="absolute right-2.5 top-2.5 flex size-7 items-center justify-center rounded-full bg-ink text-white shadow"><Check className="size-4" /></span>}
                     <div className="p-4 pt-3">
                     <p className="font-extrabold">{c.name}</p>
@@ -292,13 +301,13 @@ export const RideRequestScreen: React.FC = () => {
                   {pin && pinZone && <p className="text-sm text-emerald-700">Pin is in {pinZone.name}.</p>}
                 </div>
               )}
-              <Field label="Pick-up address">
-                <input className="field" required autoComplete="street-address" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder={`e.g. ${pickupLocation.split(' - ')[1] ?? 'Hotel, street or landmark'}`} />
+              <Field label="Pick-up address" hint="Required" error={error === 'Enter the pick-up address.' ? error : undefined}>
+                <input ref={pickupAddressRef} className="field" required autoComplete="street-address" value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder={`e.g. ${pickupLocation.split(' - ')[1] ?? 'Hotel, street or landmark'}`} />
               </Field>
               {stops.length > 0 && <StopList stops={stops.map((a) => ({ address: a, lat: null, lng: null, status: 'pending', addedAt: '', addedDuringRide: false }))} onRemove={(i) => setStops(stops.filter((_, j) => j !== i))} />}
               <AddStopField count={stops.length} label="Add a stop on the way" onAdd={(a) => setStops([...stops, a])} />
-              <Field label={stops.length ? 'Final drop-off address' : 'Drop-off address'}>
-                <input className="field" required value={dropoff} onChange={(e) => setDropoff(e.target.value)} placeholder="Where are you going?" />
+              <Field label={stops.length ? 'Final drop-off address' : 'Drop-off address'} hint="Required" error={error === 'Enter the drop-off address.' ? error : undefined}>
+                <input ref={dropoffAddressRef} className="field" required value={dropoff} onChange={(e) => setDropoff(e.target.value)} placeholder="Where are you going?" />
               </Field>
             </section>
 
@@ -376,7 +385,7 @@ export const RideRequestScreen: React.FC = () => {
               {promoError && <p className="mt-1.5 text-sm font-semibold text-brand">{promoError}</p>}
             </section>
 
-            {error && <p role="alert" className="rounded-2xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand">{error}</p>}
+            {error && error !== 'Enter the pick-up address.' && error !== 'Enter the drop-off address.' && <p role="alert" className="rounded-2xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand">{error}</p>}
           </div>
 
           <aside className="hidden lg:sticky lg:top-36 lg:block">

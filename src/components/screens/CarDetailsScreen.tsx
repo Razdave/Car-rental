@@ -16,6 +16,7 @@ import { formatNaira } from '../../utils/currency';
 import { Button, cn, IconButton, LinkButton } from '../ui/Button';
 import { Card, Container, DetailHeader, EmptyState, MobileActionBar, SectionLabel } from '../ui/Layout';
 import { Sheet } from '../ui/Sheet';
+import { fallbackVehicleImage, VehicleImage } from '../cars/VehicleImage';
 
 export const CarDetailsScreen: React.FC = () => {
   const { carId } = useParams();
@@ -116,14 +117,14 @@ export const CarDetailsScreen: React.FC = () => {
         <div>
           {/* Gallery */}
           <div className="overflow-hidden rounded-[28px] bg-white shadow-card">
-            <motion.img
+            <motion.div
               key={imageIndex}
               initial={{ opacity: 0.4 }}
               animate={{ opacity: 1 }}
-              src={images[imageIndex]}
-              alt={car.name}
-              className="aspect-[16/10] w-full object-cover"
-            />
+              className="aspect-[16/10]"
+            >
+              <VehicleImage src={images[imageIndex]} fallbackSrc={fallbackVehicleImage(car.id)} alt={car.name} className="size-full object-cover" />
+            </motion.div>
           </div>
           {PHOTO_CREDITS[images[imageIndex]] && (
             <p className="mt-1.5 text-right text-xs text-ink-soft">
@@ -148,7 +149,7 @@ export const CarDetailsScreen: React.FC = () => {
                     imageIndex === i ? 'border-brand' : 'border-transparent opacity-60 hover:opacity-100'
                   )}
                 >
-                  <img src={img} alt="" className="size-full object-cover" />
+                  <VehicleImage src={img} fallbackSrc={fallbackVehicleImage(car.id)} alt="" className="size-full object-cover" />
                 </button>
               ))}
             </div>

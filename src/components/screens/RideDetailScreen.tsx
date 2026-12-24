@@ -10,6 +10,7 @@ import { CancelRideSheet, RescheduleRideSheet, RideRoute, RideStatusPill } from 
 import { LiveMap, RateRideCard, RideChatSheet, useRidePosition } from '../rides/RideExtras';
 import { shareRideTracking, SosButton } from '../safety/SosButton';
 import { AddStopField, CallButton, StopList } from '../rides/RideTools';
+import { VehicleImage } from '../cars/VehicleImage';
 import { Button, cn, LinkButton } from '../ui/Button';
 import { Card, Container, DetailHeader, EmptyState, SectionLabel } from '../ui/Layout';
 
@@ -123,7 +124,7 @@ export const RideDetailScreen: React.FC = () => {
           <div className="space-y-4">
             {vehicleImage(ride.rideClassId) && (
               <Card className="overflow-hidden">
-                <img src={vehicleImage(ride.rideClassId)} alt={ride.rideClassName} className="aspect-[16/8] w-full object-cover" />
+                <VehicleImage src={vehicleImage(ride.rideClassId)} alt={ride.rideClassName} className="aspect-[16/8] w-full object-cover" />
                 <p className="px-5 py-3 text-sm"><span className="font-extrabold">{ride.rideClassName}</span>{ride.serviceName ? <span className="text-ink-soft"> · {ride.serviceName}</span> : null}</p>
               </Card>
             )}
