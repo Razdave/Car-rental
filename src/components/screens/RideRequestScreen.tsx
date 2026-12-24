@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AddStopField, StopList } from '../rides/RideTools';
 import { PHOTO_CREDITS } from '../../data/photoCredits';
 import { CalendarClock, CalendarHeart, Check, MapPinned, PlaneLanding, LocateFixed, Loader2, MapPin, Minus, Plus, TicketPercent, TrendingUp, X, Zap } from 'lucide-react';
@@ -35,6 +35,7 @@ const Stepper: React.FC<{ label: string; value: number; min: number; max: number
 export const RideRequestScreen: React.FC = () => {
   const { profile, authReady, upsertRide, showToast, pickupLocation } = useAppState();
   const navigate = useNavigate();
+  const location = useLocation();
   const [classes, setClasses] = useState<RideClass[]>([]);
   const [classId, setClassId] = useState('');
   const [services, setServices] = useState<RideService[]>([]);
@@ -150,7 +151,8 @@ export const RideRequestScreen: React.FC = () => {
     }
   };
 
-  if (authReady && !profile) return <Navigate to="/signin?next=/rides/new" replace />;
+  const returnTo = `${location.pathname}${location.search}${location.hash}`;
+  if (authReady && !profile) return <Navigate to={`/signin?next=${encodeURIComponent(returnTo)}`} replace />;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -203,7 +205,7 @@ export const RideRequestScreen: React.FC = () => {
             {profile && !profile.phoneVerified && (
               <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <span className="font-bold">Verify your phone first.</span> Your driver needs a confirmed number.{' '}
-                <Link to="/verify-phone?next=/rides/new" className="font-bold underline">Verify now</Link>
+                <Link to={`/verify-phone?next=${encodeURIComponent(returnTo)}`} className="font-bold underline">Verify now</Link>
               </p>
             )}
             <section>
